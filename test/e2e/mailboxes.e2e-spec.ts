@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { AppModule } from '../../src/app.module.js';
 import { configureApp } from '../../src/main.js';
+import { PrismaService } from '../../src/modules/prisma/prisma.service.js';
 import { ProviderCatalogService } from '../../src/modules/providers/provider-catalog.service.js';
 import { ProviderRegistryService } from '../../src/modules/providers/provider-registry.service.js';
 import { FakeDisposableMailProvider } from '../support/fake-disposable-mail.provider.js';
@@ -27,6 +28,32 @@ describe('Mailboxes (e2e)', () => {
 
     const catalog = app.get(ProviderCatalogService);
     await catalog.syncProviders();
+
+    const prisma = app.get(PrismaService);
+    const tenantId = 'devtenant000000000000000000';
+    await prisma.messageBody.deleteMany({
+      where: {
+        message: {
+          tenantId,
+        },
+      },
+    });
+    await prisma.message.deleteMany({ where: { tenantId } });
+    await prisma.syncJob.deleteMany({
+      where: {
+        mailbox: {
+          tenantId,
+        },
+      },
+    });
+    await prisma.providerSession.deleteMany({
+      where: {
+        mailbox: {
+          tenantId,
+        },
+      },
+    });
+    await prisma.mailbox.deleteMany({ where: { tenantId } });
   });
 
   afterAll(async () => {

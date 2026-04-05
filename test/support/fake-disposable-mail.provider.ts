@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { DisposableMailProvider } from '../../src/modules/providers/contracts/disposable-mail-provider.interface.js';
 
 export class FakeDisposableMailProvider implements DisposableMailProvider {
@@ -16,15 +17,18 @@ export class FakeDisposableMailProvider implements DisposableMailProvider {
   };
 
   async createMailbox() {
+    const mailboxRef = `fake-mailbox-${randomUUID()}`;
+    const address = `${mailboxRef}@example.test`;
+
     return {
       mailbox: {
-        providerMailboxRef: 'fake-mailbox-1',
-        address: 'fake-user@example.test',
+        providerMailboxRef: mailboxRef,
+        address,
         expiresAt: null,
       },
       session: {
-        accountId: 'fake-mailbox-1',
-        address: 'fake-user@example.test',
+        accountId: mailboxRef,
+        address,
       },
     };
   }

@@ -4,8 +4,10 @@ import { ApiKeysModule } from './modules/api-keys/api-keys.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { MailboxesModule } from './modules/mailboxes/mailboxes.module.js';
+import { MessagesModule } from './modules/messages/messages.module.js';
 import { PrismaModule } from './modules/prisma/prisma.module.js';
 import { ProvidersModule } from './modules/providers/providers.module.js';
+import { SyncModule } from './modules/sync/sync.module.js';
 import { TenantsModule } from './modules/tenants/tenants.module.js';
 
 @Module({
@@ -18,6 +20,8 @@ import { TenantsModule } from './modules/tenants/tenants.module.js';
     ApiKeysModule,
     AuthModule,
     MailboxesModule,
+    SyncModule,
+    MessagesModule,
   ],
 })
 export class AppModule {}
