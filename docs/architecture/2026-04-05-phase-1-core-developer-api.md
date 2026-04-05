@@ -75,6 +75,19 @@
 - `GET /health`
 - `GET /ready`
 
+## Implementation Status
+
+- [x] NestJS scaffold
+- [x] Prisma schema and PostgreSQL integration
+- [x] Multi-tenant API key auth
+- [x] `mail.tm` adapter
+- [x] `mail.gw` adapter
+- [x] Mailbox CRUD
+- [x] Mailbox sync
+- [x] Unified message reads
+- [x] Swagger
+- [x] Usage events
+
 ## 功能清单
 
 ### 1. 工程初始化与全局约束

@@ -5,8 +5,8 @@
 当前仓库状态：
 
 - 已完成 Phase 1 的核心后端骨架
-- 已具备多租户 API Key 鉴权、Provider 抽象、Mailbox CRUD 和 Message Sync 主链路
-- 当前分支仍在继续推进剩余的 Phase 1 收尾任务
+- 已具备多租户 API Key 鉴权、Provider 抽象、Mailbox CRUD、Message Sync、Provider Listing 和基础 usage events
+- 已完成 Phase 1 的验证与基线冻结
 
 ## 文档
 
@@ -39,6 +39,6 @@
 
 ## 当前下一步
 
-1. 完成 Phase 1 的 provider listing、usage events 和收尾验证
-2. 跑通完整的 E2E / build / smoke verification
-3. 冻结 Phase 1 基线并准备进入下一阶段
+1. 进入下一阶段能力建设
+2. 补强队列化、Webhook、附件和更完整的可观测性
+3. 评估是否开始整理 PR / 合并流程
