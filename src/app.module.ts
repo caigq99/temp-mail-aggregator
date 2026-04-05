@@ -5,6 +5,7 @@ import { AuthModule } from './modules/auth/auth.module.js';
 import { HealthModule } from './modules/health/health.module.js';
 import { MailboxesModule } from './modules/mailboxes/mailboxes.module.js';
 import { PrismaModule } from './modules/prisma/prisma.module.js';
+import { ProvidersModule } from './modules/providers/providers.module.js';
 import { TenantsModule } from './modules/tenants/tenants.module.js';
 
 @Module({
@@ -12,6 +13,7 @@ import { TenantsModule } from './modules/tenants/tenants.module.js';
     AppConfigModule,
     PrismaModule,
     HealthModule,
+    ProvidersModule,
     TenantsModule,
     ApiKeysModule,
     AuthModule,
