@@ -4,6 +4,7 @@ import { decryptSession, encryptSession } from '../../common/crypto/session-ciph
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ProviderRegistryService } from '../providers/provider-registry.service.js';
 import { ProviderRouterService } from '../providers/provider-router.service.js';
+import { UsageService } from '../usage/usage.service.js';
 import type { CreateMailboxDto } from './dto/create-mailbox.dto.js';
 
 @Injectable()
@@ -12,6 +13,7 @@ export class MailboxesService {
     private readonly prisma: PrismaService,
     private readonly registry: ProviderRegistryService,
     private readonly router: ProviderRouterService,
+    private readonly usageService: UsageService,
   ) {}
 
   async create(tenantId: string, input: CreateMailboxDto) {
@@ -23,7 +25,7 @@ export class MailboxesService {
     const provider = this.registry.require(selected.code);
     const result = await provider.createMailbox(input);
 
-    return this.prisma.$transaction(async (tx) => {
+    const created = await this.prisma.$transaction(async (tx) => {
       const providerRecord = await tx.provider.findUniqueOrThrow({
         where: { code: selected.code },
       });
@@ -60,6 +62,17 @@ export class MailboxesService {
         updatedAt: mailbox.updatedAt,
       });
     });
+
+    await this.usageService.record({
+      tenantId,
+      eventType: 'mailboxes.create',
+      resourceType: 'mailbox',
+      resourceId: created.id,
+      status: 'success',
+      metadata: { provider: created.provider },
+    });
+
+    return created;
   }
 
   async list(tenantId: string) {
@@ -69,7 +82,7 @@ export class MailboxesService {
       orderBy: { createdAt: 'desc' },
     });
 
-    return rows.map((row) =>
+    const result = rows.map((row) =>
       this.toMailboxResponse({
         id: row.id,
         providerCode: row.provider.code,
@@ -80,6 +93,16 @@ export class MailboxesService {
         updatedAt: row.updatedAt,
       }),
     );
+
+    await this.usageService.record({
+      tenantId,
+      eventType: 'mailboxes.list',
+      resourceType: 'mailbox',
+      status: 'success',
+      metadata: { count: result.length },
+    });
+
+    return result;
   }
 
   async get(tenantId: string, mailboxId: string) {
@@ -95,7 +118,7 @@ export class MailboxesService {
       });
     }
 
-    return this.toMailboxResponse({
+    const result = this.toMailboxResponse({
       id: row.id,
       providerCode: row.provider.code,
       address: row.address,
@@ -104,6 +127,16 @@ export class MailboxesService {
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     });
+
+    await this.usageService.record({
+      tenantId,
+      eventType: 'mailboxes.get',
+      resourceType: 'mailbox',
+      resourceId: result.id,
+      status: 'success',
+    });
+
+    return result;
   }
 
   async remove(tenantId: string, mailboxId: string) {
@@ -135,7 +168,7 @@ export class MailboxesService {
       include: { provider: true },
     });
 
-    return this.toMailboxResponse({
+    const result = this.toMailboxResponse({
       id: updated.id,
       providerCode: updated.provider.code,
       address: updated.address,
@@ -144,6 +177,16 @@ export class MailboxesService {
       createdAt: updated.createdAt,
       updatedAt: updated.updatedAt,
     });
+
+    await this.usageService.record({
+      tenantId,
+      eventType: 'mailboxes.delete',
+      resourceType: 'mailbox',
+      resourceId: result.id,
+      status: 'success',
+    });
+
+    return result;
   }
 
   private toMailboxResponse(input: {

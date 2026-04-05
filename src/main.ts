@@ -31,6 +31,14 @@ export function configureApp(app: INestApplication): void {
     .setTitle('Temp Mail Aggregator API')
     .setDescription('Core developer API for temp-mail-aggregator')
     .setVersion('0.1.0')
+    .addApiKey(
+      {
+        type: 'apiKey',
+        in: 'header',
+        name: 'X-API-Key',
+      },
+      'api-key',
+    )
     .build();
 
   const document = SwaggerModule.createDocument(app, swaggerConfig);

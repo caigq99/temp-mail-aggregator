@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { ApiKeysModule } from '../api-keys/api-keys.module.js';
+import { AuthModule } from '../auth/auth.module.js';
 import { MailGwProvider } from './adapters/mail-gw.provider.js';
 import { MailTmProvider } from './adapters/mail-tm.provider.js';
 import { ProviderHttpClient } from './http/provider-http.client.js';
@@ -8,6 +10,7 @@ import { ProviderRegistryService } from './provider-registry.service.js';
 import { ProviderRouterService } from './provider-router.service.js';
 
 @Module({
+  imports: [AuthModule, ApiKeysModule],
   controllers: [ProvidersController],
   providers: [
     ProviderRegistryService,

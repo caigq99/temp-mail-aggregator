@@ -1,9 +1,13 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { UsageService } from '../usage/usage.service.js';
 
 @Injectable()
 export class MessagesService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly usageService: UsageService,
+  ) {}
 
   async listMailboxMessages(tenantId: string, mailboxId: string) {
     const rows = await this.prisma.message.findMany({
@@ -11,13 +15,24 @@ export class MessagesService {
       orderBy: { receivedAt: 'desc' },
     });
 
-    return rows.map((row) => ({
+    const result = rows.map((row) => ({
       id: row.id,
       mailboxId: row.mailboxId,
       subject: row.subject,
       fromAddress: row.fromAddress,
       receivedAt: row.receivedAt?.toISOString() ?? null,
     }));
+
+    await this.usageService.record({
+      tenantId,
+      eventType: 'messages.list',
+      resourceType: 'mailbox',
+      resourceId: mailboxId,
+      status: 'success',
+      metadata: { count: result.length },
+    });
+
+    return result;
   }
 
   async getMessage(tenantId: string, messageId: string) {
@@ -33,7 +48,7 @@ export class MessagesService {
       });
     }
 
-    return {
+    const result = {
       id: row.id,
       mailboxId: row.mailboxId,
       subject: row.subject,
@@ -43,5 +58,15 @@ export class MessagesService {
       htmlBody: row.body?.htmlBody ?? null,
       headers: row.body?.headersJson ?? {},
     };
+
+    await this.usageService.record({
+      tenantId,
+      eventType: 'messages.get',
+      resourceType: 'message',
+      resourceId: messageId,
+      status: 'success',
+    });
+
+    return result;
   }
 }
