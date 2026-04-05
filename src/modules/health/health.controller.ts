@@ -1,5 +1,6 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
+import { PrismaService } from '../prisma/prisma.service.js';
 
 const healthPayload = {
   ok: true,
@@ -9,6 +10,8 @@ const healthPayload = {
 @ApiTags('health')
 @Controller()
 export class HealthController {
+  constructor(private readonly prisma: PrismaService) {}
+
   @Get('health')
   @ApiOkResponse({
     description: 'Service liveness probe',
@@ -28,12 +31,16 @@ export class HealthController {
     description: 'Service readiness probe',
     schema: {
       example: {
-        data: healthPayload,
+        data: {
+          ok: true,
+          database: 'up',
+        },
         meta: null,
       },
     },
   })
-  getReady() {
-    return healthPayload;
+  async getReady() {
+    await this.prisma.$queryRaw`SELECT 1`;
+    return { ok: true, database: 'up' };
   }
 }

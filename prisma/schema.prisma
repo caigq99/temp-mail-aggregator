@@ -1,0 +1,148 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id          String       @id @default(cuid())
+  name        String
+  status      TenantStatus @default(ACTIVE)
+  planCode    String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  apiKeys     ApiKey[]
+  mailboxes   Mailbox[]
+  messages    Message[]
+  usageEvents UsageEvent[]
+}
+
+model ApiKey {
+  id          String       @id @default(cuid())
+  tenantId    String
+  name        String
+  keyPrefix   String
+  keyHash     String       @unique
+  status      ApiKeyStatus @default(ACTIVE)
+  lastUsedAt  DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  tenant      Tenant       @relation(fields: [tenantId], references: [id])
+  usageEvents UsageEvent[]
+}
+
+model Provider {
+  id           String    @id @default(cuid())
+  code         String    @unique
+  displayName  String
+  status       String
+  priority     Int
+  capabilities Json
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  mailboxes    Mailbox[]
+  messages     Message[]
+}
+
+model Mailbox {
+  id                 String           @id @default(cuid())
+  tenantId           String
+  providerId         String
+  address            String           @unique
+  providerMailboxRef String
+  status             MailboxStatus    @default(ACTIVE)
+  expiresAt          DateTime?
+  metadata           Json?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  tenant             Tenant           @relation(fields: [tenantId], references: [id])
+  provider           Provider         @relation(fields: [providerId], references: [id])
+  providerSession    ProviderSession?
+  messages           Message[]
+  syncJobs           SyncJob[]
+}
+
+model ProviderSession {
+  id                    String   @id @default(cuid())
+  mailboxId             String   @unique
+  providerId            String
+  sessionCiphertext     String
+  recoveryKeyCiphertext String?
+  cursor                String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  mailbox               Mailbox  @relation(fields: [mailboxId], references: [id])
+}
+
+model Message {
+  id                 String       @id @default(cuid())
+  tenantId           String
+  mailboxId          String
+  providerId         String
+  providerMessageRef String
+  fromAddress        String?
+  subject            String?
+  receivedAt         DateTime?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  tenant             Tenant       @relation(fields: [tenantId], references: [id])
+  mailbox            Mailbox      @relation(fields: [mailboxId], references: [id])
+  provider           Provider     @relation(fields: [providerId], references: [id])
+  body               MessageBody?
+
+  @@unique([mailboxId, providerMessageRef])
+}
+
+model MessageBody {
+  messageId   String  @id
+  textBody    String?
+  htmlBody    String?
+  headersJson Json?
+  message     Message @relation(fields: [messageId], references: [id])
+}
+
+model SyncJob {
+  id          String    @id @default(cuid())
+  mailboxId   String
+  triggerType String
+  status      String
+  inserted    Int       @default(0)
+  updated     Int       @default(0)
+  skipped     Int       @default(0)
+  errorCode   String?
+  startedAt   DateTime  @default(now())
+  finishedAt  DateTime?
+  mailbox     Mailbox   @relation(fields: [mailboxId], references: [id])
+}
+
+model UsageEvent {
+  id           String   @id @default(cuid())
+  tenantId     String?
+  apiKeyId     String?
+  eventType    String
+  resourceType String?
+  resourceId   String?
+  status       String
+  metadata     Json?
+  createdAt    DateTime @default(now())
+  tenant       Tenant?  @relation(fields: [tenantId], references: [id])
+  apiKey       ApiKey?  @relation(fields: [apiKeyId], references: [id])
+}
+
+enum TenantStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum ApiKeyStatus {
+  ACTIVE
+  REVOKED
+}
+
+enum MailboxStatus {
+  ACTIVE
+  DELETED
+}
