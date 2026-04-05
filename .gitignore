@@ -32,3 +32,5 @@ logs/
 # Test artifacts
 .nyc_output/
 
+# Local git worktrees
+.worktrees/
